@@ -1,0 +1,44 @@
+{
+ "kind": "V2",
+ "episode": 1,
+ "seed": "20261113-v2-1",
+ "partitions": [
+  "pilot",
+  "validation"
+ ],
+ "split_hash": "53f432cf4083259451251e1c477fc5ec1a9c60be32d34629485c914d820ea4ce",
+ "data_hash_v1.0": "70327fa1a4ba07bcf3534ce8bbc0b18a5e8271a376b88058cdd3899a895221bf",
+ "sgf_text_source": "training_v1.1 (root has HD[n]; moves identical to v1.0)",
+ "filter": "HD<=1 games only (official test has HD 0/1 only)",
+ "pool_size": 600,
+ "questions": 400,
+ "N": {
+  "1": 100,
+  "2": 100,
+  "3": 100,
+  "5": 100
+ },
+ "query_colors": {
+  "W": 564,
+  "B": 536
+ },
+ "candidate_colors": {
+  "B": 2966,
+  "W": 3034
+ },
+ "mixed_color_questions": 215,
+ "target_partitions": {
+  "pilot": 243,
+  "validation": 157
+ },
+ "distractors": 200,
+ "checks": {
+  "query_candidate_game_overlap": 0,
+  "answer_in_pool": true
+ },
+ "files": {
+  "questions.csv": "09ea69d8b810a984e5133ef6f7773ccf8f22257e948750802928e94330cc2c56",
+  "candidates.csv": "7f0ac55354d4fb9b32c764f570f8dbb50c62524c78f392d71df99c5bb7c376b1",
+  "answer_key.jsonl": "4b99cb1754fae0594b1a0d833e6e48f72eb94dbb3370f826f1a1e6b0f8292282"
+ }
+}

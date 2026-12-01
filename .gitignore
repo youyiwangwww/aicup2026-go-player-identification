@@ -1,0 +1,16 @@
+data/*
+!data/splits/
+data/splits/*
+!data/splits/r1/
+data/splits/r1/*
+!data/splits/r1/split_manifest.json
+artifacts/
+outputs/
+*.npz
+*.pt
+*.ckpt
+*.csv
+*.sgf
+*.zip
+__pycache__/
+.venv/

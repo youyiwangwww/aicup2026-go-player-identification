@@ -1,0 +1,27 @@
+{
+  "written_utc": "2026-11-20T03:30:00Z",
+  "written_before_results": true,
+  "approved_by_user": "2026-11-20: user asked R2 (issue #14) to run R1 training on R2's containers and said '現在開始寫 現在把能做的都快點做'",
+  "context": "R1 cannot create AI-Stack containers (license order quota, GPU full). R1's intermediate data on aicup-r1-data is unreachable. This rebuild recreates the E2 pipeline from the official training set on R2's containers and adds more C seeds and the region signal Z.",
+  "reference": "uploaded E2 (submission 29dfb7d0, Public 0.8499239): V2 dev selection 0.7670094806286136, non-selection e3+e4 delta 0.3515685151249187, weights A 1.0 B 0.5 C 2.0 P 1.5 on S2a base",
+  "rebuild_recipes": {
+    "S2a": "train_seq L96 d256 layers6 epochs24 batch512 lr5e-4 margin0.2 balance0.5 seed42 canon pooling=all immutable checkpoints eval-every 2; checkpoint = best by V2 e0-e2 (original run picked epoch 10)",
+    "fusion": "matched_eval.original_recipe refit on the rebuilt S2a dev scores with fp2",
+    "HSL": "humansl_extract_modes --points 0 --max-ply 1000 --store-moves; train = all 530,230 R1-train games (HD<=1)",
+    "P": "projection head trained on the rebuilt train summaries (whole game; the original used the first 96 plies, a deliberate change that avoids a second 4-hour extraction), out-dim 256 steps 3000 players 256 lr 1e-3 wd 1e-4 temp 0.1 val 0.05 eval 250 seed 42",
+    "A": "hsl_seqmodel d256 L4 h8 out256 max_moves 160 steps 20000 players 128 refs 5 lr 3e-4 wd 0.05 warmup 500 temp 0.1 val 0.05 eval 500 seed 42 bf16",
+    "B": "as A with d384 L6 (optional)",
+    "C": "as A + dropout 0.1 move_drop 0.2 crop_prob 0.5 ema 0.999 seed 43",
+    "C2": "as C with seed 44",
+    "C3": "as C with seed 45",
+    "Cmix": "hsl_scoremix mean of z(hsl_scores) over C, C2, C3",
+    "Z": "region_signal (T29)"
+  },
+  "evaluations": {
+    "E2r": "hsl_ensemble eval {A, B, C, P(+projection)} grid {0,0.5,1,1.5,2,3,4}, diagnostic only (rebuild drift vs the original E2)",
+    "E8": "hsl_ensemble eval {A, B, P(+projection)} + score signals {Cmix, Z}, grid {0,0.5,1,1.5,2,3,4} (16,807 combinations), weights chosen on v2_e0..e2; if B was not trained, {A, P, Cmix, Z}"
+  },
+  "rule": "E8 eligible iff V2 dev selection >= 0.77201 (original E2 + 0.005) AND non-selection e3+e4 delta >= 0.35157 (not worse than the original E2). Eligible -> official V2 candidate from E8 weights; V1 pools keep the uploaded E2 rows (pub/priv identical to 29dfb7d0). Not eligible -> keep 29dfb7d0, no candidate.",
+  "assignment": "pool_assign eval on the saved E8 dev predictions as in r1_next_prereg (sinkhorn caps 1/1.5/2, dualsoftmax, taus 0.05..1, chosen on v2_e0..e2, e3+e4 bootstrap); an assigned CSV only if chosen != none and e3+e4 delta > 0; never submitted without the user's explicit decision",
+  "not_done": ["upload", "holdout", "commit by R2"]
+}
