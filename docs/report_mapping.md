@@ -11,6 +11,7 @@
 | (4) 模型訓練原始程式碼與說明 | `src/t1_player_id/r1_research/train_seq.py`、`src/t1_player_id/r1_research/dump_scores.py`、`src/t1_player_id/r1_research/matched_eval.py`、`src/t1_player_id/r1_research/hsl_seqmodel.py`、`src/t1_player_id/r1_research/hsl_projection.py`、`src/t1_player_id/r1_research/h200/rebuild_on_r2.sh` | 重訓 S2a、回推融合權重、訓練 HSL 及投影 |
 | (4) 模型訓練原始程式碼與說明 | `pipeline/final_stage/save_lr.py`、`pipeline/final_stage/joint_lr.py`、`pipeline/final_stage/arc_grid.py` | 每個官方 V2 池獨立擬合分類器 |
 | (5) 各項參數之設定（包括訓練權重） | `src/t1_player_id/r1_research/h200/rebuild_prereg_20261120.json`、`src/t1_player_id/r1_research/h200/rebuild_on_r2.sh` | E2r／E8 預註冊、抽取、模型與融合設定。權重雜湊另見 README |
+| (5) 各項參數之設定（包括訓練權重） | GitHub Release `models-20261202` 的 `r1_public_models_20261202.zip`（`models/*.pt`、`models/*.json`、`e2_config/*.json`） | 方案 B 重訓的 A、C、C2、C3、P 權重（已移除訓練玩家 ID 清單）與訓練紀錄，以及原始 E2 集成設定 |
 | (5) 各項參數之設定（包括訓練權重） | `experiments/lane16/scripts/arc_grid_go.sh`、`experiments/lane16/scripts/arc_grid_go2.sh` | fp2／fp2big 的原始訓練參數與種子 |
 | (6) 程式執行環境 | `requirements/wsl_cu128.txt`、`requirements/windows_cpu_winvenv.txt`、`requirements/final_stage.txt` | WSL 訓練環境與 Windows CPU 驗收套件 |
 | (7) 額外資源 | `THIRD_PARTY.md` | KataGo v1.18.2、HumanSL 與 R1 交接程式來源 |

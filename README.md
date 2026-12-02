@@ -83,13 +83,13 @@ cd ../..
 
 | 層級 | 重現方式 |
 |---|---|
-| L1 | 從另外交付的產物包逐位元重現最終 CSV。 |
-| L2 | 從嵌入重跑池內分類器。GPU ArcFace 訓練具非決定性，分數及排名可能和原提交有差異。 |
+| L1 | 從主辦單位專用的產物包逐位元重現最終 CSV（產物包含官方測試題 ID，不公開，見「模型及中間產物」）。 |
+| L2 | 從同一產物包的嵌入重跑池內分類器。GPU ArcFace 訓練具非決定性，分數及排名可能和原提交有差異。 |
 | L3 | 從官方資料重建模型與推論得到 E2r，也可評估 E8。原始 11／17 E2 的 A、B、C、P 與 S2a 權重已遺失，原提交的逐位元驗證使用 L1。 |
 
 ### L1 從留存產物重現
 
-從 repo 根目錄執行，`ART` 指向已解壓的產物包，輸出 CSV 必須是新檔。
+從 repo 根目錄執行，`ART` 指向已解壓的主辦單位專用產物包，輸出 CSV 必須是新檔。
 
 ```bash
 ART="$PWD/artifacts/r1_artifacts"
@@ -101,7 +101,7 @@ python pipeline/final_stage/reproduce_stack2.py --artifacts "$ART" --out outputs
 
 ### L2 重算最終階段
 
-使用官方測試資料及另外交付的嵌入。`embeddings_off` 下有 A、C、C2、C3、C4、C5 的 `*_off/hsl_{pub2,priv2}.npz`。
+使用官方測試資料及主辦單位專用產物包裡的嵌入。`embeddings_off` 下有 A、C、C2、C3、C4、C5 的 `*_off/hsl_{pub2,priv2}.npz`。
 
 ```bash
 ART="$PWD/artifacts/r1_artifacts"
@@ -256,9 +256,32 @@ python -m "$M.hsl_ensemble" predict --test-dir "$TESTS" --checkpoint "$CK" --che
 
 ## 模型及中間產物
 
-權重與中間產物不放在公開 repo，打包成 `r1_artifacts_20261201.zip`，隨報告另外提供給主辦單位。SHA-256 為 `9c4d6d967aae22f6f0cd67bc44ac6ba8c289277d56d7ed9a07acd54d03802e89`。方案 B 重訓的 A／C／C2／C3／P 權重最初由隊友透過團隊私有 repo 的 Release `r1-rebuild-e8-20261123` 交付。C4、C5 只交付嵌入。原始 11／17 E2 權重已遺失，從頭重建得到 E2r。封存的 E2 分數與 CSV 範本仍可用於 L1。
+模型與中間產物分成兩包。
 
-以下為逐檔 SHA-256。包內的 `MANIFEST.sha256` 涵蓋其餘所有檔案，其 SHA-256 為 `f40a2a977c36f9e4cc2a73e8752ed331df12949ab79d4fa3bc2989dcddea52ea`。在解壓後的包根目錄執行 `sha256sum -c MANIFEST.sha256`。
+### 公開：GitHub Release 的模型權重
+
+[Release `models-20261202`](https://github.com/youyiwangwww/aicup2026-go-player-identification/releases/tag/models-20261202) 附有 `r1_public_models_20261202.zip`（約 52 MB，SHA-256 `e1d832c6810cb65aec8637bfe7de27a25545f4162227e5b9ff6251083ddfd784`）。內容如下：
+
+- 方案 B 重訓的 HSL 序列模型 A、C、C2、C3 與投影頭 P（`.pt`），以及各自的訓練紀錄（`.json`）。
+- 11/17 原始 E2 的集成設定（`spec.json`、`recipe.json`、`manifest.json`）。
+
+原始 checkpoint 附有訓練玩家 ID 清單（`players_train`、`players_val`），公開版已刪除這兩份清單，張量與原檔逐位元相同，程式的載入函式實測可用。檔案 SHA-256 因此和原始檔不同，對照見包內 `sha_mapping.json`。依官方資料集的使用範圍，這些權重僅供 2026 AI CUP 競賽評審與重現使用。
+
+```bash
+mkdir -p artifacts/public_models && cd artifacts/public_models
+curl -LO https://github.com/youyiwangwww/aicup2026-go-player-identification/releases/download/models-20261202/r1_public_models_20261202.zip
+printf '%s  %s\n' e1d832c6810cb65aec8637bfe7de27a25545f4162227e5b9ff6251083ddfd784 r1_public_models_20261202.zip | sha256sum -c -
+python -m zipfile -e r1_public_models_20261202.zip . && sha256sum -c MANIFEST.sha256
+cd ../..
+```
+
+有了官方測試資料與 HumanSL 逐手特徵（L3 的 `s2dev`），可以用這些權重跑 `hsl_seqmodel embed` 產生 A、C、C2、C3 的嵌入，`--model-sha256` 填公開版的 SHA。C4、C5 的權重沒有保存，要完整重算池內分類器，需依 L3 的指令以種子 46、47 重訓 C4、C5。
+
+### 不公開：主辦單位專用的產物包
+
+`r1_artifacts_20261201.zip`（SHA-256 `9c4d6d967aae22f6f0cd67bc44ac6ba8c289277d56d7ed9a07acd54d03802e89`）隨報告另外提供給主辦單位，不放在公開 repo 或 Release。原因是其中的分數矩陣、嵌入與 CSV 都含官方測試題號與候選玩家代號，模型檔也含訓練玩家 ID 清單。L1 逐位元重現與 L2 需要這一包。方案 B 重訓的權重最初由隊友透過團隊私有 repo 的 Release `r1-rebuild-e8-20261123` 交付；C4、C5 只交付嵌入；原始 11／17 E2 權重已遺失，從頭重建得到 E2r。
+
+以下為產物包的逐檔 SHA-256。包內的 `MANIFEST.sha256` 涵蓋其餘所有檔案，其 SHA-256 為 `f40a2a977c36f9e4cc2a73e8752ed331df12949ab79d4fa3bc2989dcddea52ea`。在解壓後的包根目錄執行 `sha256sum -c MANIFEST.sha256`。
 
 ```text
 c7f9e8815e3c882cd09e3b67a3dcd729b62bf282e4d07d36c55d011dee0f79b3  e2/manifest.json
