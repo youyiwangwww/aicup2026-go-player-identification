@@ -8,3 +8,5 @@ torch ≥ 2.6 時，先把原始 checkpoint 複製到新路徑，用 KataGo 的 
 ## R1 交接程式
 
 隊友 [Qin030](https://github.com/Qin030) 撰寫 `src/t1_player_id/r2_support/` 與 `src/t1_player_id/r1_research/` 中 11／13～14 的交接相關程式，並執行方案 B 重建。交接程式已取得作者同意公開。
+
+`tools/dataset_audit.py`、`tools/score_local.py` 與 `src/common/` 是團隊兩題共用的工具，同樣由隊友撰寫並同意公開。本 repo 只收錄玩家切分（`make-split`）需要的模組，內容與團隊 repo 的版本相同。

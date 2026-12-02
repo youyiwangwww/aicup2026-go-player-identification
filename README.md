@@ -18,6 +18,7 @@ top5(new, pids)
 |---|---|
 | `src/t1_player_id/r1_research/` | 資料準備、S2a、HumanSL、HSL 編碼器及集成，含 H200 重建腳本與預註冊設定 |
 | `src/t1_player_id/r2_support/` | R1 的 11／13～14 交接程式，包括 fp2 變體與融合支援 |
+| `tools/dataset_audit.py`、`tools/score_local.py`、`src/common/` | 團隊兩題共用的玩家切分工具，只收錄切分需要的模組 |
 | `pipeline/final_stage/` | 池內分類器、分數混合與 CSV 重現 |
 | `experiments/lane16/scripts/`、`experiments/lane1/` | 11／24 池內分類器與熱門候選修正的歷史研究 |
 | `requirements/`、`docs/report_mapping.md` | 套件版本與報告章節對照 |
@@ -126,11 +127,11 @@ REBUILD="$REPO/src/t1_player_id/r1_research/h200/rebuild_on_r2.sh"
 
 #### 玩家切分與模擬開發題
 
-將 `AUDIT` 設為原專案 `dataset_audit.py` 的絕對路徑，在 WSL 或其他具備原工具相依套件（包括 sgfmill、fcntl）的 Linux 環境按原驗證規程重建。依玩家隔離 train、pilot、validation 和保留集。模擬開發題取自 pilot 與 validation。
+切分工具 `tools/dataset_audit.py make-split` 是團隊兩題共用的程式（連同它用到的 `src/common/` 模組，已取得作者同意一併公開）。需在 Linux（例如 WSL）執行，因為它用到 `fcntl`；sgfmill 已列在 `requirements/wsl_cu128.txt`。依玩家隔離 train、pilot、validation 和保留集。模擬開發題取自 pilot 與 validation。
 
 ```bash
 mkdir -p "$REPO/outputs" "$REPO/data/splits/r1"
-python "$AUDIT" make-split --input "$REPO/data/training_v1.0" --data-kind real \
+python "$REPO/tools/dataset_audit.py" make-split --input "$REPO/data/training_v1.0" --data-kind real \
   --task r1 --seed 20261017 --fractions train=0.90,pilot=0.10 \
   --reserve validation=400,holdout=400 --reserve-min-black-games 120 \
   --out-dir "$REPO/outputs/split_r1"
@@ -140,7 +141,9 @@ printf '%s  %s\n' 9941054634840e77a49d5baa366c44d5f2f09b9e1e17104cda2946437d8518
 cd "$REPO"
 ```
 
-本 repo 已附 `data/splits/r1/split_manifest.json`（`split_hash` 為 `53f432cf4083259451251e1c477fc5ec1a9c60be32d34629485c914d820ea4ce`）與 `docs/r1_handover_20261114/sims_manifests/` 的八份模擬題雜湊 JSON。兩者只有計數與雜湊，不含玩家或棋局 ID，`s0` 會用它們核對重建結果。切分工具 `dataset_audit.py make-split` 屬團隊兩題共用的程式，不在本 repo，是 L3 唯一的外部前置依賴。
+2026-12-02 已在乾淨目錄用上面的指令實測：單程序約 30 分鐘，`assignments.csv` 的 SHA-256 與 `split_hash` 都和原始切分相同。
+
+本 repo 已附 `data/splits/r1/split_manifest.json`（`split_hash` 為 `53f432cf4083259451251e1c477fc5ec1a9c60be32d34629485c914d820ea4ce`）與 `docs/r1_handover_20261114/sims_manifests/` 的八份模擬題雜湊 JSON。兩者只有計數與雜湊，不含玩家或棋局 ID，`s0` 會用它們核對重建結果。
 
 ```bash
 STAGES=s0 bash "$REBUILD"
@@ -232,7 +235,7 @@ python -m "$M.hsl_ensemble" predict --test-dir "$TESTS" --checkpoint "$CK" --che
 
 | 模組／腳本 | 用途 | 輸入 | 輸出 |
 |---|---|---|---|
-| 外部 `dataset_audit.py make-split` | 重建玩家切分 | v1.0 `train_*.csv`（玩家、棋局 ID、棋譜、執色） | `assignments.csv`（`partition`、`player_id`、`game_id`）與切分 JSON |
+| `tools/dataset_audit.py make-split`（使用 `src/common/split.py` 等） | 重建玩家切分 | v1.0 `train_*.csv`（玩家、棋局 ID、棋譜、執色） | `assignments.csv`（`partition`、`player_id`、`game_id`）與切分 JSON |
 | `prepare_train.py`、`prep_seq.py` | HD 過濾與序列編碼 | v1.1 CSV、指派 CSV、切分 manifest | `train_L96.npz`（`tok`、`col`、`tcol`、`hd`、`y`、`players` 等）及來源雜湊 JSON |
 | `prepare_development.py`、`gen_sim.py` | 模擬開發題與序列 | v1.1 CSV、指派 CSV、交接雜湊 JSON | 候選／查詢 CSV、開發標籤及 manifest、`sims_L96.pkl` 與 JSON |
 | `fingerprint.py`、`src/t1_player_id/r2_support/fp_variants.py`、`src/t1_player_id/r2_support/fusion.py` | 開局指紋、加權與交接支援 | 候選／查詢 CSV | fp2 分數，開發快取含 `pids`、`qids`、`scores` |
@@ -309,6 +312,6 @@ ec36adaa7ecf19fb00a741beb9d599696ef3c7ea77d2565fb87b26841504dc8f  terms/joint_pr
 
 ## 作者與貢獻
 
-- **R1 作者**負責玩家辨識研究、最終融合與提交。隊友 [Qin030](https://github.com/Qin030) 撰寫 `r2_support/` 與 11／13～14 的 R1 交接程式，並執行方案 B 重建，已同意公開這部分程式。
+- **R1 作者**負責玩家辨識研究、最終融合與提交。隊友 [Qin030](https://github.com/Qin030) 撰寫 `r2_support/`、11／13～14 的 R1 交接程式，以及兩題共用的切分工具（`tools/`、`src/common/`），並執行方案 B 重建，已同意公開這些程式。
 - **外部資源**為 KataGo v1.18.2（MIT）與 HumanSL 預訓練權重。 [THIRD_PARTY.md](THIRD_PARTY.md)
 - **生成式 AI**使用 ChatGPT GPT-6、Codex gpt-6.1-sol／gpt-6.2-sol、Claude Code Claude Opus 5.5 協助程式撰寫，所有修改由作者檢查。
