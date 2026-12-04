@@ -37,7 +37,7 @@ pip check
 
 第二條安裝指令會採用最終階段的 NumPy 版本。原 WSL 鎖檔只用於 WSL 安裝，Windows CPU 的整體驗收環境見 `requirements/windows_cpu_winvenv.txt`。L1 只需 NumPy。
 
-學校 AI-Stack 選公用映像 `pytorch-26.03`，將資料與產物放入容器可讀的工作區，使用映像內的 CUDA PyTorch 與 `PY=python3` 執行下方 H200 腳本。雙容器分片共用同一個 `OUT`。紀錄環境為 Ubuntu 24.04.4、Python 3.12.3、NVIDIA H200、PyTorch 2.11.0a0+a6c236b9fd.nv26.03、CUDA build 13.2、cuDNN 9.20。若需在 H200 跑最終階段，可用上述 `final_stage.txt` 安裝數值套件。
+學校 AI-Stack 選公用映像 `pytorch-26.03`，將資料與產物放入容器可讀的工作區，使用映像內的 CUDA PyTorch 與 `PY=python3` 執行下方 H200 腳本。雙容器分片共用同一個 `OUT`。紀錄環境為 Ubuntu 24.04.4、Python 3.12.3、NVIDIA H200、PyTorch 2.11.0a0+a6c236b9fd.nv26.03、CUDA build 13.2、cuDNN 9.20。若需在 H200 跑最終階段，可用上述 `final_stage.txt` 安裝數值套件。 此映像沒有 sgfmill，執行前先安裝：`pip install sgfmill==1.1.1`。
 
 ### KataGo HumanSL
 
