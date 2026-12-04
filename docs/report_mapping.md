@@ -1,5 +1,19 @@
 # 報告與程式對照
 
+## 報告名詞對照
+
+| 報告名詞 | 程式與文件中的名稱 |
+|---|---|
+| 開局指紋 | fp2 |
+| 熱門候選修正 | 方法一／inverted softmax |
+| HumanSL殘差序列模型 | HSL序列模型（A、B、C～C5） |
+| S2a棋步序列編碼器 | S2a |
+| 開發題 | 模擬開發題（sims） |
+| 保留玩家 | `val-fraction 0.05` 保留的玩家 |
+| 方案B | R2 重建（`rebuild_on_r2.sh`） |
+
+## 報告章節與程式檔
+
 | 報告章節（官方要求項目） | 程式檔 | 說明 |
 |---|---|---|
 | (2) 模型演算法說明 | `src/t1_player_id/r1_research/fingerprint.py`、`src/t1_player_id/r1_research/backend.py`、`src/t1_player_id/r1_research/fusion.py`、`src/t1_player_id/r1_research/episodic.py`、`src/t1_player_id/r1_research/hsl_seqmodel.py`、`src/t1_player_id/r1_research/hsl_projection.py`、`src/t1_player_id/r1_research/hsl_ensemble.py` | 開局指紋、序列與投影模型、分數融合 |
